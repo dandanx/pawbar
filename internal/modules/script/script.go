@@ -37,7 +37,7 @@ type scriptModule struct {
 
 func (m *scriptModule) Init(ctx *module.Ctx) error {
 	m.opts = ctx.Options().(*Options)
-	if len(m.opts.Cmd) == 0 {
+	if len(m.opts.Cmd.argv) == 0 {
 		return fmt.Errorf("cmd: no command configured")
 	}
 	m.ch = make(chan result, 1)
@@ -67,7 +67,7 @@ func (m *scriptModule) run(ctx *module.Ctx) {
 		return
 	}
 	m.running = true
-	argv, timeout := m.opts.Cmd, m.opts.Timeout.Go()
+	cmd, timeout := m.opts.Cmd, m.opts.Timeout.Go()
 	ctx.Go(func() {
 		cctx := context.Background()
 		var cancel context.CancelFunc
@@ -75,7 +75,7 @@ func (m *scriptModule) run(ctx *module.Ctx) {
 			cctx, cancel = context.WithTimeout(cctx, timeout)
 			defer cancel()
 		}
-		c := exec.CommandContext(cctx, argv[0], argv[1:]...)
+		c := cmd.build(cctx)
 		var out, errb strings.Builder
 		c.Stdout = &out
 		c.Stderr = &errb
@@ -85,6 +85,15 @@ func (m *scriptModule) run(ctx *module.Ctx) {
 			code: exitCode(c.Run(), cctx.Err() != nil),
 		}
 	})
+}
+
+// build turns the command into an *exec.Cmd for the given context: a shell
+// string runs through `sh -c`, a list runs directly.
+func (c Cmd) build(cctx context.Context) *exec.Cmd {
+	if c.shell {
+		return exec.CommandContext(cctx, "sh", "-c", c.argv[0])
+	}
+	return exec.CommandContext(cctx, c.argv[0], c.argv[1:]...)
 }
 
 func (m *scriptModule) Render(w *module.Writer) {

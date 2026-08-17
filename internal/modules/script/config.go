@@ -18,29 +18,43 @@ import (
 //go:embed script.yaml
 var defaults []byte
 
-// Cmd is a command to run: a yaml list (["sh", "-c", "…"]) or a single
-// string split on spaces.
-type Cmd []string
+// Cmd is a command to run: a yaml list (["sh", "-c", "…"]) runs directly,
+// a single string runs as a shell command line through `sh -c`, so quotes,
+// pipes, globs and variables in it behave like a real shell.
+type Cmd struct {
+	argv  []string
+	shell bool
+}
 
 func (c *Cmd) UnmarshalYAML(n *yaml.Node) error {
 	switch n.Kind {
 	case yaml.ScalarNode:
 		if n.Tag != "!!str" {
-			return fmt.Errorf("cmd: want a string or list of arguments, got %s", n.Tag)
+			return fmt.Errorf("cmd: want a command string or list of arguments, got %s", n.Tag)
 		}
 		var s string
 		if err := n.Decode(&s); err != nil {
 			return err
 		}
-		*c = strings.Fields(s)
-		if len(*c) == 0 {
+		if strings.TrimSpace(s) == "" {
 			return fmt.Errorf("cmd: empty command")
 		}
+		c.argv = []string{s}
+		c.shell = true
 		return nil
 	case yaml.SequenceNode:
-		return n.Decode((*[]string)(c))
+		var argv []string
+		if err := n.Decode(&argv); err != nil {
+			return err
+		}
+		if len(argv) == 0 {
+			return fmt.Errorf("cmd: empty command")
+		}
+		c.argv = argv
+		c.shell = false
+		return nil
 	default:
-		return fmt.Errorf("cmd: want a command list or string")
+		return fmt.Errorf("cmd: want a command string or list of arguments")
 	}
 }
 

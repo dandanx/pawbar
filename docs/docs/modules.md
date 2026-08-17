@@ -533,11 +533,9 @@ on:
 
 | Option | Default | Description |
 |---|---|---|
-| `cmd` | — | the command to run: a list (`["sh", "-c", "echo hi"]`) or a string split on spaces (`"echo hi"`) |
+| `cmd` | — | the command to run. A string (`"echo hi"`) runs as a shell command line through `sh -c`, so quotes, pipes and variables behave like a real shell; a list (`["echo", "hi"]`) runs directly without a shell. Required |
 | `tick` | `"5s"` | how often to re-run the command; `"0s"` disables the periodic run (only a `rerun` verb or click runs it) |
 | `timeout` | `"10s"` | kill the command if it hasn't finished; `"0s"` disables the timeout — use with care |
-
-`cmd` is required; a module without one goes into the error-chip state.
 
 | Placeholder | Description |
 |---|---|
@@ -555,7 +553,7 @@ on:
 
 ```yaml
 - script:
-    cmd: "sh -c 'echo $(cat /sys/class/power_supply/AC/online)'"
+    cmd: "echo $(cat /sys/class/power_supply/AC/online)"
     tick: "2s"
     timeout: "5s"
     on:
