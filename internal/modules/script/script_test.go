@@ -1,7 +1,6 @@
 package script
 
 import (
-	"context"
 	"os/exec"
 	"slices"
 	"strings"
@@ -46,6 +45,7 @@ func TestCmdUnmarshal(t *testing.T) {
 }
 
 func TestRunOutputs(t *testing.T) {
+	m := &scriptModule{}
 	cases := []struct {
 		name string
 		cmd  Cmd
@@ -60,18 +60,12 @@ func TestRunOutputs(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			cctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
-			cmd := c.cmd.build(cctx)
-			var out, errb strings.Builder
-			cmd.Stdout = &out
-			cmd.Stderr = &errb
-			runErr := cmd.Run()
-			if got := strings.TrimSpace(out.String()); got != c.want {
-				t.Errorf("output = %q, want %q", got, c.want)
+			r := m.execute(c.cmd, 0)
+			if r.out != c.want {
+				t.Errorf("output = %q, want %q", r.out, c.want)
 			}
-			if got := exitCode(runErr, cctx.Err() != nil); got != c.code {
-				t.Errorf("exit = %d, want %d (stderr: %s)", got, c.code, errb.String())
+			if r.code != c.code {
+				t.Errorf("exit = %d, want %d (stderr: %s)", r.code, c.code, r.err)
 			}
 		})
 	}

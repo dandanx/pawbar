@@ -69,22 +69,29 @@ func (m *scriptModule) run(ctx *module.Ctx) {
 	m.running = true
 	cmd, timeout := m.opts.Cmd, m.opts.Timeout.Go()
 	ctx.Go(func() {
-		cctx := context.Background()
-		var cancel context.CancelFunc
-		if timeout > 0 {
-			cctx, cancel = context.WithTimeout(cctx, timeout)
-			defer cancel()
-		}
-		c := cmd.build(cctx)
-		var out, errb strings.Builder
-		c.Stdout = &out
-		c.Stderr = &errb
-		m.ch <- result{
-			out:  strings.TrimSpace(out.String()),
-			err:  truncate(strings.TrimSpace(errb.String()), 200),
-			code: exitCode(c.Run(), cctx.Err() != nil),
-		}
+		m.ch <- m.execute(cmd, timeout)
 	})
+}
+
+// execute runs the command once and returns its result. It runs off the
+// module goroutine and must not touch module state.
+func (m *scriptModule) execute(cmd Cmd, timeout time.Duration) result {
+	cctx := context.Background()
+	var cancel context.CancelFunc
+	if timeout > 0 {
+		cctx, cancel = context.WithTimeout(cctx, timeout)
+		defer cancel()
+	}
+	c := cmd.build(cctx)
+	var out, errb strings.Builder
+	c.Stdout = &out
+	c.Stderr = &errb
+	runErr := c.Run()
+	return result{
+		out:  strings.TrimSpace(out.String()),
+		err:  truncate(strings.TrimSpace(errb.String()), 200),
+		code: exitCode(runErr, cctx.Err() != nil),
+	}
 }
 
 // build turns the command into an *exec.Cmd for the given context: a shell
