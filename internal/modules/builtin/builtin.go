@@ -22,6 +22,7 @@ import (
 	_ "github.com/nekorg/pawbar/internal/modules/mpris"
 	_ "github.com/nekorg/pawbar/internal/modules/powerprofiles"
 	_ "github.com/nekorg/pawbar/internal/modules/ram"
+	_ "github.com/nekorg/pawbar/internal/modules/script"
 	_ "github.com/nekorg/pawbar/internal/modules/sessioncontrols"
 	_ "github.com/nekorg/pawbar/internal/modules/title"
 	_ "github.com/nekorg/pawbar/internal/modules/tray"

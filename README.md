@@ -42,7 +42,7 @@ One `pawbar` covers the whole desktop: it puts a bar on every monitor, pinned to
 
 You can add modules by editing `$HOME/.config/pawbar/pawbar.yaml`. The config is hot-reloaded, so the bar updates as you save. Validate it any time with `pawbar --check`. See [docs/examples/pawbar.yaml](docs/examples/pawbar.yaml) for a starting point and the docs for the full schema (theme variables, per-state styling, format placeholders and mouse bindings).
 
-It has 18 modules (all customisable upto a certain extent,for now):
+It has 19 modules (all customisable upto a certain extent,for now):
  - `backlight`: A screen brightness indicator (interactable)
  - `battery`: A battery module with dynamic icons and colors
  - `bluetooth`: A simple bluetooth conenction indicator (for now, without interactive menu)
@@ -55,6 +55,7 @@ It has 18 modules (all customisable upto a certain extent,for now):
  - `mpris`: mpris player, with play/pause (interactable),artist,title.
  - `powerprofiles`: An interactable menu to choose Performance,Balanced,Power-saver mode from.
  - `ram`: RAM usage (format changable on click)
+ - `script`: periodically run a command and show its output
  - `title`: A window class & title display (hyprland/i3/sway)
  - `sessioncontrols`: An interactable menu to choose Reboot,PowerOff,Suspend,Logout from.
  - `tray`: tray using nm-applet (with menu)

@@ -1,0 +1,7 @@
+format: "{out}"
+tick: "5s"
+timeout: "10s"
+states:
+  fail: { fg: "@urgent" }
+on:
+  left: rerun

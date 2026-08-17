@@ -515,6 +515,53 @@ one replaces it at that join rather than doubling up on it.
 with different default text: write `- gap: " │ "` for the former and
 `- gap: " "` for the latter.
 
+## `script`
+
+Runs a command periodically and shows its output.
+
+Shipped defaults:
+
+```yaml
+format: "{out}"
+tick: "5s"
+timeout: "10s"
+states:
+  fail: { fg: "@urgent" }
+on:
+  left: rerun
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `cmd` | — | the command to run: a list (`["sh", "-c", "echo hi"]`) or a string split on spaces (`"echo hi"`) |
+| `tick` | `"5s"` | how often to re-run the command; `"0s"` disables the periodic run (only a `rerun` verb or click runs it) |
+| `timeout` | `"10s"` | kill the command if it hasn't finished; `"0s"` disables the timeout — use with care |
+
+`cmd` is required; a module without one goes into the error-chip state.
+
+| Placeholder | Description |
+|---|---|
+| `{out}` | the command's stdout, trimmed |
+| `{err}` | the command's stderr, trimmed and truncated to 200 characters |
+| `{exit}` | last exit code; `0` success, `-1` spawn failure, `-2` killed by `timeout` |
+
+| State | Description |
+|---|---|
+| `fail` | the last run exited non-zero (or was killed) |
+
+| Verb | Effect |
+|---|---|
+| `rerun` | run the command now (shipped: `left`) |
+
+```yaml
+- script:
+    cmd: "sh -c 'echo $(cat /sys/class/power_supply/AC/online)'"
+    tick: "2s"
+    timeout: "5s"
+    on:
+      left: ~          # unbind the shipped rerun
+```
+
 ## `sessioncontrols`
 
 Session menu launcher.
