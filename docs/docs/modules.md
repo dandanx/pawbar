@@ -531,6 +531,36 @@ on:
 |---|---|
 | `menu` | open the session menu: lock, logout, shutdown, ... (shipped: `right`) |
 
+## `submap`
+
+Current hyprland keybind submap.
+
+Shipped defaults:
+
+```yaml
+format: "{name}"
+```
+
+| Placeholder | Description |
+|---|---|
+| `{name}` | current submap name; empty when the default submap is active |
+
+The segment carries the per-segment state `active` when a non-default
+submap is on, and `default` otherwise. With the shipped format the module
+shows nothing while the default submap is active; to show a label for it
+style the `default` state:
+
+```yaml
+- submap:
+    states:
+      default: { format: "global" }
+```
+
+| State | When |
+|---|---|
+| `active` | a non-default submap is active |
+| `default` | the default submap is active |
+
 ## `title`
 
 Focused window title (hyprland, i3/sway).

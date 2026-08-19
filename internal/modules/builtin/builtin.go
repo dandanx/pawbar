@@ -23,6 +23,7 @@ import (
 	_ "github.com/nekorg/pawbar/internal/modules/powerprofiles"
 	_ "github.com/nekorg/pawbar/internal/modules/ram"
 	_ "github.com/nekorg/pawbar/internal/modules/sessioncontrols"
+	_ "github.com/nekorg/pawbar/internal/modules/submap"
 	_ "github.com/nekorg/pawbar/internal/modules/title"
 	_ "github.com/nekorg/pawbar/internal/modules/tray"
 	_ "github.com/nekorg/pawbar/internal/modules/volume"

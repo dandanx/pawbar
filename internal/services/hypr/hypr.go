@@ -390,3 +390,17 @@ func FocusMonitor(name string) error {
 func ToggleSpecialWorkspace(name string) error {
 	return request("/dispatch togglespecialworkspace "+name, nil)
 }
+
+// GetSubmap returns the name of the current keybind submap. An empty
+// string means the default submap is active, matching the empty payload of
+// the socket2 "submap" event.
+func GetSubmap() (string, error) {
+	var o string
+	if err := request("-j/submap", &o); err != nil {
+		return "", err
+	}
+	if o == "default" {
+		return "", nil
+	}
+	return o, nil
+}
